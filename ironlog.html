@@ -1386,6 +1386,13 @@ const CATEGORIES = {
     "Toe Touches","Scissor Kicks","Mountain Climbers","Bear Crawl",
     "GHD Sit-up","Back Extension","Hyperextension","Jefferson Curl","Ab Wheel"
   ],
+  "Calisthenics": [
+    "Dead Hang","Scapular Pull-up","Negative Pull-up","Australian Pull-up","Pull-ups","Chin-ups","Muscle-up","Skin the Cat","Tuck Front Lever",
+    "Push-up","Diamond Push-up","Archer Push-up","Decline Push-up","Clapping Push-up","Pseudo Planche Push-up","Planche Lean",
+    "Pike Push-up","Wall Handstand Hold","Wall Handstand Push-up","Chest Dip","Ring Dip",
+    "Bodyweight Squat","Jump Squat","Pistol Squat","Shrimp Squat","Bulgarian Split Squat","Nordic Curl","Sissy Squat","Glute Bridge","Single-Leg Calf Raise",
+    "Hollow Body Hold","Hollow Body Rock","L-Sit","Tuck L-Sit","Hanging Leg Raise","Dragon Flag","Plank","Bear Crawl","Burpees"
+  ],
   "Cardio": [
     "Treadmill Run","Treadmill Walk","Treadmill Incline Walk","Treadmill Sprint Intervals",
     "Rowing Machine","Rowing Intervals",
@@ -2877,7 +2884,7 @@ function renderPresetContent() {
           <div class="preset-ex-row">
             <div class="preset-ex-left">
               <span class="preset-ex-name">${esc(ex.name)}</span>
-              <span class="preset-ex-sets">${esc(ex.sets)} sets × ${esc(ex.reps)} reps</span>
+              <span class="preset-ex-sets">${esc(ex.sets)} sets × ${esc(ex.reps)}${/\d\s*s\b|max|hold|min|each/i.test(ex.reps) ? '' : ' reps'}</span>
             </div>
             <button class="preset-ex-guide" onclick="openGuide('${jsq(ex.name)}')">GUIDE</button>
           </div>`).join('')}
@@ -2930,7 +2937,7 @@ function renderPresetContent() {
               <div class="preset-ex-row" style="${done ? 'opacity:0.45;' : ''}">
                 <div class="preset-ex-left">
                   <span class="preset-ex-name">${ex.name}</span>
-                  <span class="preset-ex-sets">${ex.sets} sets × ${ex.reps} reps</span>
+                  <span class="preset-ex-sets">${ex.sets} sets × ${ex.reps}${/\d\s*s\b|max|hold|min|each/i.test(ex.reps) ? '' : ' reps'}</span>
                 </div>
                 <div style="display:flex;gap:6px;align-items:center;">
                   <button class="preset-ex-guide" onclick="openGuide('${jsq(ex.name)}')">GUIDE</button>
@@ -3446,7 +3453,7 @@ function addExercise(name) {
   const wasEmpty = workout.exercises.length === 0;
   const ex = { name, sets: [] };
   const g = GOALS[workout.goal];
-  if (g && !CATEGORIES['Cardio'].includes(name)) ex.target = { sets: g.sets, reps: g.reps };
+  if (g && !CATEGORIES['Cardio'].includes(name) && !HOLD_EXERCISES.has(name)) ex.target = { sets: g.sets, reps: g.reps };
   workout.exercises.push(ex);
   save();
   activeExercise = name;
@@ -3618,7 +3625,7 @@ function pickerKeydown(e) {
 
 const CATEGORY_ICONS = {
   'Chest': '🏋️', 'Back': '🔙', 'Shoulders': '💪',
-  'Biceps': '💪', 'Triceps': '💪', 'Forearms & Grip': '✊', 'Legs': '🦵', 'Core': '🎯', 'Cardio': '🏃'
+  'Biceps': '💪', 'Triceps': '💪', 'Forearms & Grip': '✊', 'Legs': '🦵', 'Core': '🎯', 'Calisthenics': '🤸', 'Cardio': '🏃'
 };
 
 let openCategories = new Set();
@@ -5384,7 +5391,236 @@ const DUMBBELL_PLAN = [
 // Tag existing plans with strength category
 WORKOUT_PLANS.forEach(p => { if (!p.category) p.category = 'strength'; });
 
-const ALL_PLANS = [...WORKOUT_PLANS, ...EXTRA_PLANS, ...DUMBBELL_PLAN];
+// ── CALISTHENICS: written guides for the new exercises ─────────────────────
+Object.assign(GUIDES, {
+  "Dead Hang": { mu: "Grip, lats, shoulders",
+    su: "Grab a pull-up bar overhand, hands just outside shoulder-width.",
+    st: ["Lift your feet and hang with straight arms.", "Relax into the stretch, or pull the shoulders slightly down for an 'active' hang.", "Hold for time, then step down."],
+    cu: ["Breathe slowly", "Squeeze the bar hard"],
+    mi: ["Swinging", "Letting go suddenly instead of stepping down"] },
+  "Scapular Pull-up": { mu: "Lower traps, lats, shoulder stability",
+    su: "Hang from a pull-up bar with straight arms.",
+    st: ["Keeping the arms straight, pull your shoulder blades down and together so your body rises an inch or two.", "Hold for a second.", "Slowly relax back to a full hang."],
+    cu: ["Arms stay straight the whole time", "Think 'shoulders away from ears'"],
+    mi: ["Bending the elbows", "Rushing the reps"] },
+  "Negative Pull-up": { b: "Pull-ups", n: "Jump or step up to the top position (chin over the bar), then lower yourself as slowly as you can — aim for 3–5 seconds. Step back up and repeat. The best way to build toward your first pull-up." },
+  "Australian Pull-up": { b: "Inverted Row", n: "Another name for the inverted row — often done on a low bar or rings. Lower the bar or walk your feet forward to make it harder." },
+  "Muscle-up": { mu: "Lats, chest, triceps, shoulders (power)",
+    su: "Hang from a bar with a false grip or a slightly narrower-than-shoulder overhand grip. You should be able to do 10+ strict pull-ups and 15+ dips first.",
+    st: ["Start with a small swing (hollow, then arch) for timing.", "Pull explosively, driving the bar toward your hips, not your chin.", "As the bar reaches your chest, lean forward hard and turn your wrists over the bar.", "Press out of the dip to straight arms on top, then lower with control."],
+    cu: ["Pull to your belly button, not your chin", "Fast transition — lean over the bar"],
+    mi: ["Pulling straight up to the chin (you'll get stuck)", "One arm going over at a time (chicken wing)"] },
+  "Skin the Cat": { mu: "Shoulder mobility, lats, core",
+    su: "Hang from rings or a bar with an overhand grip. Build up with very small ranges first.",
+    st: ["Tuck your knees and lift them up between your arms.", "Keep rotating backwards so your hips go over and down behind you.", "Lower only as far as your shoulders comfortably allow, then reverse back to the hang."],
+    cu: ["Slow and controlled", "Stop at a comfortable stretch"],
+    mi: ["Dropping into the bottom position", "Going further than your shoulders are ready for"] },
+  "Tuck Front Lever": { mu: "Lats, core, rear delts",
+    su: "Hang from a bar with straight arms, shoulder-width grip.",
+    st: ["Pull the bar down toward your hips with straight arms while tucking your knees to your chest.", "Lift until your back is roughly parallel to the floor.", "Hold for time, then lower with control."],
+    cu: ["Straight arms — push the bar toward your hips", "Round the upper back slightly, squeeze the shoulder blades down"],
+    mi: ["Bending the elbows", "Hips dropping below the shoulders"] },
+  "Clapping Push-up": { b: "Push-up", n: "Lower under control, then push explosively so your hands leave the floor, clap, and land with soft elbows. Only do these when regular push-ups are easy.", mu: "Chest, triceps (power)" },
+  "Pseudo Planche Push-up": { b: "Push-up", n: "Turn your fingers out or back and place your hands by your waist. Lean your shoulders well forward of your hands and keep them there for every rep. Very hard on the front delts — build up slowly; your wrists need to be warmed up.", mu: "Front delts, chest, triceps" },
+  "Planche Lean": { mu: "Front delts, wrists, core",
+    su: "Start in a push-up position with fingers turned out or back and straight arms.",
+    st: ["Lean your shoulders forward past your hands, staying on your toes.", "Keep the arms locked straight and the upper back rounded slightly.", "Hold for time, then shift back."],
+    cu: ["Straight arms, push the floor away", "Lean only as far as you can hold with good form"],
+    mi: ["Bending the elbows", "Sagging hips"] },
+  "Wall Handstand Hold": { mu: "Shoulders, triceps, core",
+    su: "Place your hands about 15–20 cm from a wall, shoulder-width. Kick up gently into a handstand with your heels resting on the wall (or walk your feet up the wall facing it).",
+    st: ["Push the floor away with straight arms — shoulders by your ears.", "Squeeze the legs together and tighten your core so your body is a straight line.", "Hold for time; come down by stepping off or cartwheeling out."],
+    cu: ["Push tall through the shoulders", "Ribs in, avoid a banana-shaped back"],
+    mi: ["Bent elbows", "Big arch in the lower back"] },
+  "Wall Handstand Push-up": { mu: "Shoulders, triceps, upper chest",
+    su: "Kick up into a handstand against the wall, hands slightly wider than shoulders. Put a folded mat under your head. Master pike push-ups (with feet elevated) first.",
+    st: ["Lower slowly until your head lightly touches the mat, forming a triangle between your head and hands.", "Press back up to straight arms.", "Keep your core tight throughout."],
+    cu: ["Head goes slightly in front of the hands", "Control the lowering"],
+    mi: ["Dropping onto your head", "Elbows flaring straight out"] },
+  "Ring Dip": { b: "Chest Dip", n: "On gymnastic rings — much less stable. Turn the rings out slightly at the top and keep them close to your body. Start with a support hold (just holding the top) before doing reps." },
+  "Bodyweight Squat": { mu: "Quads, glutes",
+    su: "Stand with feet about shoulder-width, toes slightly out, arms in front for balance.",
+    st: ["Sit down between your heels, knees following your toes.", "Go as low as you can with a neutral back.", "Stand back up by pushing through the whole foot."],
+    cu: ["Chest up, weight mid-foot", "Knees out over the toes"],
+    mi: ["Heels lifting", "Knees caving in"] },
+  "Jump Squat": { b: "Bodyweight Squat", n: "Squat to about half depth, then jump as high as you can. Land softly and sink straight into the next rep.", mu: "Quads, glutes, calves (power)" },
+  "Pistol Squat": { mu: "Quads, glutes, balance",
+    su: "Stand on one leg with the other leg straight out in front. Hold a doorframe or post at first, or squat down to a box.",
+    st: ["Reach your arms forward and sit down on one leg, keeping the other leg off the floor.", "Go as low as you can control while keeping the heel down.", "Stand back up through the working foot."],
+    cu: ["Heel stays down", "Arms forward to counterbalance"],
+    mi: ["Knee caving in", "Collapsing at the bottom"] },
+  "Shrimp Squat": { b: "Pistol Squat", n: "Instead of holding the free leg in front, bend it behind you and hold the foot. Lower until the back knee touches the floor (or a pad), then stand up. Hold a support to start." },
+  "Hollow Body Rock": { b: "Hollow Body Hold", n: "From the hollow hold, rock gently back and forth like a rocking chair without losing the shape." },
+});
+
+// Exercises measured in seconds — a workout goal doesn't change their reps
+const HOLD_EXERCISES = new Set(['Plank','Weighted Plank','RKC Plank','Long Lever Plank','Side Plank','Wall Sit','Dead Hang',
+  'Hollow Body Hold','L-Sit','Tuck L-Sit','Tuck Front Lever','Planche Lean','Wall Handstand Hold','Farmer\'s Carry','Suitcase Carry']);
+
+// ── CALISTHENICS PRESET ────────────────────────────────────────────────────
+PRESETS.push({
+  id: 'calisthenics', icon: '🤸', name: 'Calisthenics',
+  desc: 'Bodyweight strength & skills — bar and dip station',
+  levels: {
+    beginner: {
+      tip: '<strong>Build the base.</strong> Master scapular pull-ups, rows and push-ups first. Rest 60–90s. Do push-ups from your knees or with hands on a bench if needed. Stop each set 1–2 reps before your form breaks.',
+      exercises: [
+        { name: 'Scapular Pull-up',   sets: '3', reps: '8' },
+        { name: 'Australian Pull-up', sets: '3', reps: '8–12' },
+        { name: 'Push-up',            sets: '3', reps: '8–12' },
+        { name: 'Bodyweight Squat',   sets: '3', reps: '15–20' },
+        { name: 'Glute Bridge',       sets: '3', reps: '15' },
+        { name: 'Dead Hang',          sets: '3', reps: '20–30s' },
+        { name: 'Plank',              sets: '3', reps: '30s' },
+      ]
+    },
+    intermediate: {
+      tip: '<strong>Add harder progressions, not just more reps.</strong> Once you hit the top of a rep range for all sets, move to a harder version (e.g. Pike → feet-elevated Pike). Rest 90s–2 min on pull-ups and dips.',
+      exercises: [
+        { name: 'Pull-ups',              sets: '4', reps: '5–8' },
+        { name: 'Chest Dip',             sets: '4', reps: '6–10' },
+        { name: 'Pike Push-up',          sets: '3', reps: '8–10' },
+        { name: 'Archer Push-up',        sets: '3', reps: '5 each' },
+        { name: 'Bulgarian Split Squat', sets: '3', reps: '10 each' },
+        { name: 'Hanging Leg Raise',     sets: '3', reps: '8–12' },
+        { name: 'Hollow Body Hold',      sets: '3', reps: '30s' },
+      ]
+    },
+    advanced: {
+      tip: '<strong>Skills first, while you\'re fresh.</strong> Do muscle-ups and handstand push-ups at the start of the session with full rest (2–3 min). Holds: stop each set when form slips, not when you fail.',
+      exercises: [
+        { name: 'Muscle-up',              sets: '4', reps: '3–5' },
+        { name: 'Wall Handstand Push-up', sets: '4', reps: '4–8' },
+        { name: 'Ring Dip',               sets: '4', reps: '8–12' },
+        { name: 'Tuck Front Lever',       sets: '4', reps: '8–12s' },
+        { name: 'Pseudo Planche Push-up', sets: '3', reps: '8–10' },
+        { name: 'Pistol Squat',           sets: '4', reps: '5 each' },
+        { name: 'Dragon Flag',            sets: '3', reps: '5' },
+        { name: 'L-Sit',                  sets: '3', reps: '10–20s' },
+      ]
+    }
+  }
+});
+
+// ── CALISTHENICS PLAN ──────────────────────────────────────────────────────
+const CALISTHENICS_PLAN = [
+  {
+    id: 'calisthenics',
+    icon: '🤸',
+    name: 'Calisthenics',
+    duration: '8 Weeks',
+    days: '3 days/week',
+    level: 'Beginner–Intermediate',
+    levelColor: '#FF9800',
+    goal: 'Bodyweight strength & skills',
+    category: 'calisthenics',
+    desc: 'Build real bodyweight strength and work toward your first pull-ups, dips, handstand and front-lever skills. Three full-body sessions a week. All you need is a pull-up bar, dip bars (or two sturdy chairs) and a wall.',
+    notes: '<strong>Progress by progression:</strong> when you can do the top of the rep range on every set, move to the harder variation (e.g. negative pull-ups → pull-ups, pike push-ups → feet elevated → wall handstand push-ups). <strong>Holds:</strong> stop when your form slips. <strong>Rest:</strong> 90s–2 min for pulling, pushing and skills; 60s for legs and core. <strong>Wrists:</strong> warm them up before handstands and planche work. <strong>Schedule:</strong> e.g. Mon / Wed / Fri.',
+    weeks: [
+      {
+        label: 'Weeks 1–3 · Foundations',
+        note: 'Learn the basic positions: active hang, hollow body, straight-line push-up. Use the easier versions and keep 1–2 reps in reserve.',
+        days: [
+          { label: 'Day A', focus: 'Push & Legs', exercises: [
+            { name: 'Push-up',            sets: '3', reps: '8–12' },
+            { name: 'Pike Push-up',       sets: '3', reps: '6–8' },
+            { name: 'Chest Dip',          sets: '3', reps: '5–8 (or negatives)' },
+            { name: 'Bodyweight Squat',   sets: '3', reps: '15–20' },
+            { name: 'Reverse Lunge',      sets: '3', reps: '10 each' },
+            { name: 'Glute Bridge',       sets: '3', reps: '15' },
+            { name: 'Plank',              sets: '3', reps: '30s' },
+          ]},
+          { label: 'Rest', focus: 'Recovery', rest: true },
+          { label: 'Day B', focus: 'Pull & Core', exercises: [
+            { name: 'Dead Hang',          sets: '3', reps: '20–30s' },
+            { name: 'Scapular Pull-up',   sets: '3', reps: '8' },
+            { name: 'Negative Pull-up',   sets: '3', reps: '3–5' },
+            { name: 'Australian Pull-up', sets: '3', reps: '8–12' },
+            { name: 'Hanging Knee Raise', sets: '3', reps: '8–10' },
+            { name: 'Hollow Body Hold',   sets: '3', reps: '20s' },
+          ]},
+          { label: 'Rest', focus: 'Recovery', rest: true },
+          { label: 'Day C', focus: 'Full Body & Skills', exercises: [
+            { name: 'Wall Handstand Hold',   sets: '3', reps: '15–30s' },
+            { name: 'Decline Push-up',       sets: '3', reps: '8–10' },
+            { name: 'Australian Pull-up',    sets: '3', reps: '10' },
+            { name: 'Bulgarian Split Squat', sets: '3', reps: '8 each' },
+            { name: 'Bear Crawl',            sets: '3', reps: '30s' },
+            { name: 'Dead Bug',              sets: '3', reps: '10' },
+          ]},
+          { label: 'Rest', focus: 'Recovery', rest: true },
+          { label: 'Rest', focus: 'Recovery', rest: true },
+        ]
+      },
+      {
+        label: 'Weeks 4–7 · Build Strength',
+        note: 'Strict pull-ups and dips become the main lifts. Start skill holds (tuck front lever, L-sit) at the beginning of sessions while you are fresh.',
+        days: [
+          { label: 'Day A', focus: 'Push & Legs', exercises: [
+            { name: 'Chest Dip',             sets: '4', reps: '8–12' },
+            { name: 'Pike Push-up',          sets: '4', reps: '8–10 (feet elevated)' },
+            { name: 'Diamond Push-up',       sets: '3', reps: '8–12' },
+            { name: 'Bulgarian Split Squat', sets: '4', reps: '10 each' },
+            { name: 'Jump Squat',            sets: '3', reps: '8' },
+            { name: 'Single-Leg Calf Raise', sets: '3', reps: '15 each' },
+            { name: 'Hollow Body Rock',      sets: '3', reps: '15' },
+          ]},
+          { label: 'Rest', focus: 'Recovery', rest: true },
+          { label: 'Day B', focus: 'Pull & Core', exercises: [
+            { name: 'Tuck Front Lever',   sets: '4', reps: '5–10s' },
+            { name: 'Pull-ups',           sets: '4', reps: '5–8' },
+            { name: 'Chin-ups',           sets: '3', reps: '6–8' },
+            { name: 'Australian Pull-up', sets: '3', reps: '12' },
+            { name: 'Hanging Leg Raise',  sets: '3', reps: '8–12' },
+            { name: 'Tuck L-Sit',         sets: '3', reps: '10–15s' },
+          ]},
+          { label: 'Rest', focus: 'Recovery', rest: true },
+          { label: 'Day C', focus: 'Full Body & Skills', exercises: [
+            { name: 'Wall Handstand Hold',    sets: '4', reps: '30s' },
+            { name: 'Pseudo Planche Push-up', sets: '3', reps: '6–8' },
+            { name: 'Archer Push-up',         sets: '3', reps: '5 each' },
+            { name: 'Shrimp Squat',           sets: '3', reps: '5 each (assisted)' },
+            { name: 'Nordic Curl',            sets: '3', reps: '3–5 (lowering only)' },
+            { name: 'Skin the Cat',           sets: '3', reps: '3' },
+          ]},
+          { label: 'Rest', focus: 'Recovery', rest: true },
+          { label: 'Rest', focus: 'Recovery', rest: true },
+        ]
+      },
+      {
+        label: 'Week 8 · Skills & Test',
+        note: 'Lower volume to recover, then test yourself: max pull-ups, max dips, longest holds. Try the advanced skills only if your basics are solid (10+ pull-ups and 15+ dips before muscle-ups).',
+        days: [
+          { label: 'Day A', focus: 'Push Test', exercises: [
+            { name: 'Push-up',                sets: '1', reps: 'max' },
+            { name: 'Chest Dip',              sets: '1', reps: 'max' },
+            { name: 'Wall Handstand Push-up', sets: '3', reps: '3–5 (or pike push-ups)' },
+            { name: 'Pistol Squat',           sets: '3', reps: '3 each (assisted)' },
+            { name: 'Glute Bridge',           sets: '2', reps: '15' },
+          ]},
+          { label: 'Rest', focus: 'Recovery', rest: true },
+          { label: 'Day B', focus: 'Pull Test', exercises: [
+            { name: 'Pull-ups',          sets: '1', reps: 'max' },
+            { name: 'Tuck Front Lever',  sets: '3', reps: 'max hold' },
+            { name: 'Hanging Leg Raise', sets: '2', reps: '10' },
+            { name: 'Dead Hang',         sets: '1', reps: 'max hold' },
+          ]},
+          { label: 'Rest', focus: 'Recovery', rest: true },
+          { label: 'Day C', focus: 'Skills', exercises: [
+            { name: 'Muscle-up',           sets: '5', reps: '1 (attempts, or explosive pull-ups)' },
+            { name: 'Wall Handstand Hold', sets: '3', reps: 'max hold' },
+            { name: 'L-Sit',               sets: '3', reps: 'max hold' },
+            { name: 'Hollow Body Hold',    sets: '2', reps: '30s' },
+          ]},
+          { label: 'Rest', focus: 'Recovery', rest: true },
+          { label: 'Rest', focus: 'Recovery', rest: true },
+        ]
+      }
+    ]
+  }
+];
+
+const ALL_PLANS = [...WORKOUT_PLANS, ...EXTRA_PLANS, ...DUMBBELL_PLAN, ...CALISTHENICS_PLAN];
 
 let plansView = 'list';
 let selectedPlan = null;
@@ -5400,6 +5636,7 @@ const PLAN_CATEGORIES = [
   { id: 'cardio',     label: '🏃 Cardio' },
   { id: 'home',       label: '🏠 Home' },
   { id: 'dumbbell',   label: '🏋️ Dumbbell' },
+  { id: 'calisthenics', label: '🤸 Calisthenics' },
   { id: 'recovery',   label: '🧘 Recovery' },
 ];
 
@@ -5832,8 +6069,10 @@ function setWorkoutGoal(workout, id) {
       if (ex.planTarget) ex.target = { ...ex.planTarget };
       return;
     }
-    if (id) ex.target = { sets: GOALS[id].sets, reps: GOALS[id].reps };
+    const timed = HOLD_EXERCISES.has(ex.name) || (ex.planTarget && /\d\s*s\b|max|hold|min/i.test(ex.planTarget.reps));
+    if (id && !timed) ex.target = { sets: GOALS[id].sets, reps: GOALS[id].reps };
     else if (ex.planTarget) ex.target = { ...ex.planTarget };
+    else if (timed) delete ex.target;
     else delete ex.target;
   });
 }

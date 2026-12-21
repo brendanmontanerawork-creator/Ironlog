@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="IronLog" />
@@ -1006,7 +1006,235 @@
       padding: 10px 6px; cursor: pointer;
     }
     .btn-repeat-workout:active { border-color: var(--accent); color: var(--accent); }
+
+    /* ══ REDESIGN (Dec 2026): system font, numbers in mono, calmer labels, softer cards, bottom tabs ══ */
+    :root {
+      --bg: #0A0E1A; --card: #141c2e; --card-active: #172238; --raise: #1d2740;
+      --border: #222e45; --text: #EEF2FF; --muted: #8597b3; --green: #4CAF50;
+      --mono: ui-monospace, 'SF Mono', Menlo, 'Courier New', monospace;
+      --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+    body { font-family: var(--sans); -webkit-font-smoothing: antialiased; letter-spacing: 0; }
+    button, input, textarea, select { font-family: inherit; letter-spacing: 0; }
+    .svg-ic { display: inline-block; vertical-align: -3px; flex-shrink: 0; }
+    i.ic { font-style: normal; display: inline-flex; align-items: center; }
+
+    /* Numbers keep the monospace font */
+    .set-input, .volume-value, .alltime-value, #rest-timer-count, .progress-big, .complete-stat-value,
+    .pr-badge, .cardio-result-value, .cardio-input, .body-input, .plan-day-ex-sets, .preset-ex-sets,
+    .goal-option-target, .goal-row-meta, .num { font-family: var(--mono); }
+
+    /* Calmer labels: sentence case, no wide letter-spacing */
+    .volume-label, .alltime-title, .data-tools-title, .notes-label, .guide-h, .set-label, .complete-section-title,
+    .complete-stat-label, .goal-row-label, .cardio-label, .body-label, .rest-timer-label, .plan-week-header, .ap-label,
+    .category-label-text, .confirm-title, .complete-title, .chart-title {
+      text-transform: lowercase; letter-spacing: 0.2px; font-size: 12px; font-weight: 600;
+    }
+    .volume-label::first-letter, .alltime-title::first-letter, .data-tools-title::first-letter, .notes-label::first-letter,
+    .guide-h::first-letter, .set-label::first-letter, .complete-section-title::first-letter, .complete-stat-label::first-letter,
+    .goal-row-label::first-letter, .cardio-label::first-letter, .body-label::first-letter, .rest-timer-label::first-letter,
+    .plan-week-header::first-letter, .ap-label::first-letter, .modal-title::first-letter, .category-label-text::first-letter,
+    .confirm-title::first-letter, .complete-title::first-letter, .chart-title::first-letter { text-transform: uppercase; }
+    .modal-title { font-size: 17px; font-weight: 700; color: var(--text); display: inline-flex; align-items: center; gap: 8px; text-transform: none; letter-spacing: 0; }
+    .complete-title, .confirm-title { font-size: 18px; font-weight: 700; color: var(--text); }
+    .modal-title .svg-ic { color: var(--accent); }
+    .category-label-text { font-size: 15px; color: var(--text); }
+    .guide-h { color: var(--accent); font-size: 12px; }
+    .volume-label, .volume-unit, .alltime-label, .set-label, .goal-row-label, .complete-stat-label { color: var(--muted); font-weight: 500; }
+    .history-date { font-size: 15px; font-weight: 700; letter-spacing: 0; color: var(--text); }
+    .exercise-left { flex: 1; min-width: 0; align-items: flex-start; text-align: left; }
+    .volume-unit, .alltime-label { font-size: 12px; letter-spacing: 0; }
+    .preset-ex-row, .plan-day-ex, .complete-ex-row { border-color: var(--border); }
+    .preset-ex-row { background: var(--card); border: none; border-radius: 12px; }
+    input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+    .btn-add-exercise-small, .btn-presets, .btn-repeat-workout, .btn-complete-workout, .btn-add-set, .btn-warmup-toggle,
+    .btn-data-tool, .btn-log-cardio, .btn-load-preset, .btn-done-complete, .btn-keep-going, .btn-rest-skip, .btn-confirm-cancel, .btn-confirm-remove {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-repeat-workout { width: 100%; }
+    button > i.ic .svg-ic, button > .svg-ic { margin-right: 0 !important; }
+    .exercise-meta, .goal-row-meta, .history-badge, .plan-day-focus, .plan-card-meta, .last-time-hint, .target-hint,
+    .preset-card-count, .history-names, .plan-tag, .level-tab, .week-tab, .unit-btn { letter-spacing: 0; }
+
+    /* ── Header: date title + settings ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: calc(env(safe-area-inset-top) + 12px) 16px 12px;
+      background: rgba(10,14,26,0.94); -webkit-backdrop-filter: saturate(180%) blur(12px); backdrop-filter: saturate(180%) blur(12px);
+    }
+    .header-top { margin-bottom: 0; }
+    .head-title { display: flex; flex-direction: column; gap: 1px; }
+    .date-chip { border: none; padding: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.3px; color: var(--text); }
+    .date-sub { font-size: 13px; color: var(--muted); }
+    .btn-icon {
+      width: 40px; height: 40px; border-radius: 12px; border: none; background: var(--raise);
+      color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .btn-icon:active { background: #26324f; }
+
+    /* ── Bottom tab bar ── */
+    nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px;
+      z-index: 150; background: rgba(10,14,26,0.96); border-top: 1px solid var(--border);
+      -webkit-backdrop-filter: saturate(180%) blur(12px); backdrop-filter: saturate(180%) blur(12px);
+      padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px);
+    }
+    .nav-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 3px; border: none !important;
+      font-size: 11px; font-weight: 600; letter-spacing: 0; padding: 6px 0; color: var(--muted);
+    }
+    .nav-btn.active { color: var(--accent); border: none; }
+    main { padding: 16px 14px calc(110px + env(safe-area-inset-bottom)); }
+
+    /* ── Cards: softer, more space ── */
+    .exercise-card, .history-card, .plan-card, .plan-day-card, .preset-card, .goal-row, .active-program-banner,
+    .volume-bar, .alltime-banner, .chart-section, .data-tools-section, .cd2 {
+      background: var(--card); border: 1px solid transparent; border-radius: 14px;
+    }
+    .exercise-card { margin-bottom: 12px; }
+    .exercise-card.active { background: var(--card-active); border-color: rgba(43,127,232,0.45); }
+    .exercise-header { padding: 14px 12px 14px 0; }
+    .exercise-name { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+    .exercise-meta { font-size: 12px; color: var(--muted); }
+    .exercise-right { gap: 6px; }
+    .drag-handle { color: #3a4a66; padding: 0 8px 0 10px; }
+    .chevron-icon { display: none; }
+    .ex-btn {
+      width: 38px; height: 38px; border-radius: 10px; border: none; background: var(--raise); color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .ex-btn:active { background: #26324f; }
+
+    /* ── Sets as a checklist ── */
+    .sets-container { gap: 8px; padding: 0 12px 14px; }
+    .set-row { grid-template-columns: 22px 1fr 1fr 44px 34px; gap: 8px; border-radius: 10px; padding: 4px; }
+    .set-row.done { background: rgba(76,175,80,0.14); }
+    .set-input { height: 44px; font-size: 18px; font-weight: 700; border-radius: 10px; background: var(--raise); border: 1px solid transparent; }
+    .set-input:focus { border-color: var(--accent); }
+    .set-row.done .set-input { background: transparent; border-color: transparent; color: #b9e6bb; }
+    .set-num { font-family: var(--mono); color: var(--muted); }
+    .btn-set-done { width: 44px; height: 44px; border-radius: 50%; background: transparent; border: none; color: #4a5a78; }
+    .btn-set-done.active { background: transparent; color: var(--green); }
+    .btn-remove-set { width: 34px; height: 34px; border-radius: 10px; color: var(--muted); }
+
+    /* ── Three button styles: primary (orange), secondary (grey), danger (red) ── */
+    .btn-add-exercise-small, .btn-load-day, .btn-load-preset, .btn-done-complete, .btn-log-cardio, .btn-body-log,
+    .btn-pr-close, .btn-confirm-remove, .btn-calc-cardio {
+      border-radius: 12px; border: none; font-size: 15px; font-weight: 600; letter-spacing: 0; min-height: 46px;
+    }
+    .btn-add-exercise-small, .btn-load-day, .btn-load-preset, .btn-done-complete, .btn-log-cardio, .btn-body-log, .btn-pr-close {
+      background: var(--orange); color: #fff;
+    }
+    .btn-load-day { min-height: 36px; font-size: 13px; padding: 0 14px; border-radius: 10px; }
+    .btn-presets, .btn-repeat-workout, .btn-complete-workout, .btn-add-set, .btn-warmup-toggle, .btn-data-tool,
+    .btn-goal-change, .btn-guide, .btn-confirm-cancel, .btn-keep-going, .btn-rest-skip, .btn-rest-add, .rest-timer-preset,
+    .btn-cancel, .btn-go-today, .btn-ap-next, .btn-ap-clear, .btn-back-plans, .btn-back-presets, .preset-ex-guide, .guide-video-btn, .guide-more-link {
+      background: var(--raise); border: none; color: var(--text); border-radius: 12px; font-weight: 600; letter-spacing: 0;
+    }
+    .btn-presets, .btn-repeat-workout, .btn-complete-workout, .btn-confirm-cancel, .btn-keep-going, .btn-rest-skip, .btn-cancel, .btn-go-today {
+      min-height: 46px; font-size: 15px;
+    }
+    .btn-add-set, .btn-warmup-toggle { min-height: 42px; font-size: 14px; }
+    .btn-guide, .btn-goal-change, .preset-ex-guide, .btn-ap-next, .btn-ap-clear { min-height: 34px; font-size: 13px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-back-plans, .btn-back-presets { background: none; color: var(--accent); padding: 4px 0; font-size: 14px; }
+    .rest-timer-preset.active, .goal-option.active { background: rgba(43,127,232,0.18); color: var(--accent); }
+    .btn-confirm-remove { background: #d64545; color: #fff; }
+    .btn-danger-text { background: none; border: none; color: #ef5350; font-size: 15px; font-weight: 600; min-height: 46px; width: 100%; cursor: pointer; }
+    .add-row { gap: 8px; }
+    .btn-complete-workout { width: 100%; }
+    .ex-btn > .svg-ic, .btn-icon > .svg-ic, .btn-set-done > .svg-ic { margin-right: 0; }
+
+    /* ── Sheets & small things ── */
+    #modal-box, .modal-box-style, #confirm-box, #complete-box, #cardio-box, #body-box, #rest-timer-box {
+      border-radius: 20px 20px 0 0; border: none; background: #10172a;
+      padding-bottom: calc(env(safe-area-inset-bottom) + 20px);
+    }
+    .lvl-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+    .lvl-low { background: #4CAF50; } .lvl-mid { background: #E8B32B; } .lvl-high { background: #ef5350; }
+    .empty-icon { color: #3a4a66; }
+    .plan-card-icon, .preset-card-icon { color: var(--accent); display: inline-flex; }
+    .pr-cel-trophy { color: #E8B32B; }
+    .complete-emoji { color: var(--green); }
+    #flash { border-radius: 12px; font-weight: 600; letter-spacing: 0; font-family: var(--sans); }
+
+    /* ── Exercise menu (⋯) ── */
+    #exmenu-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 620; align-items: flex-end; justify-content: center; }
+    #exmenu-overlay.open { display: flex; }
+    #exmenu-box { width: 100%; max-width: 480px; background: #10172a; border-radius: 20px 20px 0 0; padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px); display: flex; flex-direction: column; gap: 8px; }
+    .exmenu-name { font-size: 17px; font-weight: 700; padding: 0 4px 6px; }
+    .exmenu-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 0 14px; border-radius: 12px; border: none; background: var(--raise); color: var(--text); font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; }
+    .exmenu-item.danger { color: #ef5350; }
+    .exmenu-item .svg-ic { margin-right: 0; }
+
+    /* Settings rows */
+    .set-row-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+    .set-row-line:last-child { border-bottom: none; }
+    .set-row-sub { font-size: 12px; color: var(--muted); }
+    .unit-toggle { background: var(--raise); border-radius: 10px; padding: 3px; border: none; }
+    .unit-btn { border-radius: 8px; min-width: 52px; min-height: 32px; font-size: 13px; font-weight: 700; }
   </style>
+  <script>
+// ── LINE ICONS (built in, so they work offline) ────────────────────────────
+// Any <i class="ic" data-ic="name"></i> in the page is filled in automatically.
+const ICON_PATHS = {
+  barbell:  '<path d="M2 12h20M6 7v10M3.5 9v6M18 7v10M20.5 9v6"/>',
+  dumbbell: '<path d="M6.5 8v8M17.5 8v8M4 10v4M20 10v4M6.5 12h11"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  list:     '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+  settings: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  trophy:   '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+  trend:    '<path d="M3 17l6-6 4 4 8-8M14 7h7v7"/>',
+  bolt:     '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  book:     '<path d="M4 19V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h14M8 7h8"/>',
+  dots:     '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  check:    '<path d="M5 12l5 5L20 7"/>',
+  checkCircle: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>',
+  circle:   '<circle cx="12" cy="12" r="9"/>',
+  x:        '<path d="M6 6l12 12M18 6L6 18"/>',
+  plus:     '<path d="M12 5v14M5 12h14"/>',
+  user:     '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  table:    '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
+  download: '<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
+  upload:   '<path d="M12 20V8M7 13l5-5 5 5M5 4h14"/>',
+  star:     '<path d="M12 3l2.8 5.8 6.2.8-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.8z"/>',
+  repeat:   '<path d="M4 12V9a3 3 0 0 1 3-3h13M17 3l3 3-3 3M20 12v3a3 3 0 0 1-3 3H4M7 21l-3-3 3-3"/>',
+  heart:    '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+  activity: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  target:   '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  leaf:     '<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15zM5 19l7-7"/>',
+  flame:    '<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-7 1 2 2 3 3 3 0-3 0-5 0-7z"/>',
+  home:     '<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
+  moon:     '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  clock:    '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  search:   '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  play:     '<path d="M8 5l11 7-11 7z"/>',
+  arrowUp:  '<path d="M12 19V5M5 12l7-7 7 7"/>',
+  arrowDown:'<path d="M12 5v14M19 12l-7 7-7-7"/>',
+  scale:    '<path d="M12 4v16M7 20h10M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z"/>',
+  rings:    '<path d="M8 3v5M16 3v5"/><circle cx="8" cy="13" r="4"/><circle cx="16" cy="13" r="4"/>',
+  edit:     '<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>',
+  trash:    '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  grip:     '<circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/>',
+  external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  sun:      '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+};
+
+function ic(name, size) {
+  const p = ICON_PATHS[name];
+  if (!p) return '';
+  return `<svg class="svg-ic" width="${size || 18}" height="${size || 18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+}
+
+function paintIcons(root) {
+  (root || document).querySelectorAll('i.ic[data-ic]:not([data-done])').forEach(el => {
+    el.innerHTML = ic(el.dataset.ic, el.dataset.size);
+    el.setAttribute('data-done', '1');
+  });
+}
+new MutationObserver(() => paintIcons()).observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener('DOMContentLoaded', () => paintIcons());
+  </script>
 </head>
 <body>
 
@@ -1033,23 +1261,23 @@
       <button class="btn-rest-add" onclick="adjustRestTimer(-15)">−15s</button>
       <button class="btn-rest-add" onclick="adjustRestTimer(15)">+15s</button>
     </div>
-    <button class="btn-rest-skip" id="btn-rest-skip" onclick="closeRestTimer()">SKIP REST ✕</button>
+    <button class="btn-rest-skip" id="btn-rest-skip" onclick="closeRestTimer()">Skip rest</button>
   </div>
 </div>
 
 <!-- PR CELEBRATION -->
 <div id="pr-celebration" onclick="closePRCelebration()">
-  <div class="pr-cel-trophy">🏆</div>
+  <div class="pr-cel-trophy"><i class="ic" data-ic="trophy" data-size="72"></i></div>
   <div class="pr-cel-title">NEW PERSONAL RECORD!</div>
   <div class="pr-cel-detail" id="pr-cel-detail"></div>
-  <button class="btn-pr-close" onclick="event.stopPropagation(); closePRCelebration()">LET'S GO! 💪</button>
+  <button class="btn-pr-close" onclick="event.stopPropagation(); closePRCelebration()">Let's go</button>
 </div>
 
 <!-- BODY TRACKER -->
 <div id="body-overlay" onclick="closeBodyTracker(event)">
   <div id="body-box">
     <div class="modal-header">
-      <span class="modal-title">📊 BODY TRACKER</span>
+      <span class="modal-title"><i class="ic" data-ic="user"></i>Body tracker</span>
       <button class="btn-modal-close" onclick="closeBodyTracker()">✕</button>
     </div>
     <div class="body-field">
@@ -1084,7 +1312,7 @@
 <div id="cardio-overlay" onclick="closeCardioModal(event)">
   <div id="cardio-box">
     <div class="modal-header">
-      <span class="modal-title">🏃 CARDIO TRACKER</span>
+      <span class="modal-title"><i class="ic" data-ic="heart"></i>Cardio tracker</span>
       <button class="btn-modal-close" onclick="closeCardioModal()">✕</button>
     </div>
     <div id="cardio-ex-name" style="font-size:16px;font-weight:bold;letter-spacing:1px;padding:6px 0 14px;border-bottom:1px solid var(--border);"></div>
@@ -1105,9 +1333,9 @@
     <div class="cardio-field">
       <label class="cardio-label">INTENSITY</label>
       <div class="intensity-grid">
-        <button class="intensity-btn" data-level="low" onclick="selectIntensity('low')">🟢 LOW<br><span>Easy pace,<br>can hold convo</span></button>
-        <button class="intensity-btn" data-level="moderate" onclick="selectIntensity('moderate')">🟡 MODERATE<br><span>Somewhat hard,<br>short sentences</span></button>
-        <button class="intensity-btn" data-level="high" onclick="selectIntensity('high')">🔴 HIGH<br><span>Hard effort,<br>breathing heavy</span></button>
+        <button class="intensity-btn" data-level="low" onclick="selectIntensity('low')"><i class="lvl-dot lvl-low"></i>Low<br><span>Easy pace,<br>can hold convo</span></button>
+        <button class="intensity-btn" data-level="moderate" onclick="selectIntensity('moderate')"><i class="lvl-dot lvl-mid"></i>Moderate<br><span>Somewhat hard,<br>short sentences</span></button>
+        <button class="intensity-btn" data-level="high" onclick="selectIntensity('high')"><i class="lvl-dot lvl-high"></i>High<br><span>Hard effort,<br>breathing heavy</span></button>
       </div>
     </div>
 
@@ -1151,11 +1379,22 @@
 <div id="modal-overlay" onclick="closeModal(event)">
   <div id="modal-box">
     <div class="modal-header">
-      <span class="modal-title">📋 HOW TO DO IT</span>
+      <span class="modal-title"><i class="ic" data-ic="book"></i>How to do it</span>
       <button class="btn-modal-close" onclick="closeModal()">✕</button>
     </div>
     <div class="modal-exercise-name" id="modal-ex-name"></div>
     <div id="modal-links"></div>
+  </div>
+</div>
+
+<!-- EXERCISE MENU -->
+<div id="exmenu-overlay" onclick="closeExMenu(event)">
+  <div id="exmenu-box">
+    <div class="exmenu-name" id="exmenu-name"></div>
+    <button class="exmenu-item" id="exmenu-guide"><i class="ic" data-ic="book"></i>How to do it</button>
+    <button class="exmenu-item" id="exmenu-progress"><i class="ic" data-ic="trend"></i>Progress</button>
+    <button class="exmenu-item danger" id="exmenu-remove"><i class="ic" data-ic="trash"></i>Remove exercise</button>
+    <button class="btn-confirm-cancel" onclick="closeExMenu()">Cancel</button>
   </div>
 </div>
 
@@ -1168,7 +1407,7 @@
 <div id="progress-overlay" class="modal-overlay-style" onclick="closeProgress(event)">
   <div class="modal-box-style">
     <div class="modal-header">
-      <span class="modal-title">📈 PROGRESS</span>
+      <span class="modal-title"><i class="ic" data-ic="trend"></i>Progress</span>
       <button class="btn-modal-close" onclick="closeProgress()">✕</button>
     </div>
     <div class="modal-exercise-name" id="progress-ex-name"></div>
@@ -1180,10 +1419,16 @@
 <div id="settings-overlay" class="modal-overlay-style" onclick="closeSettings(event)">
   <div class="modal-box-style">
     <div class="modal-header">
-      <span class="modal-title">⚙️ SETTINGS</span>
+      <span class="modal-title"><i class="ic" data-ic="settings"></i>Settings</span>
       <button class="btn-modal-close" onclick="closeSettings()">✕</button>
     </div>
-    <div id="settings-content"></div>
+    <div class="set-row-line"><div>Weight unit<div class="set-row-sub">Used for logging and totals</div></div>
+      <div class="unit-toggle"><button class="unit-btn active" id="btn-kg" onclick="setUnit('kg')">KG</button><button class="unit-btn" id="btn-lb" onclick="setUnit('lb')">LB</button></div></div>
+    <div class="set-row-line"><div>Body tracker<div class="set-row-sub">Bodyweight and waist log</div></div>
+      <button class="btn-guide" onclick="closeSettings(); openBodyTracker()"><i class="ic" data-ic="user"></i>Open</button></div>
+    <div class="set-row-line"><div>Keep screen awake<div class="set-row-sub">On automatically while the app is open</div></div>
+      <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)"><span id="wakelock-dot" title="Screen awake"></span><span id="wakelock-text">Off</span></span></div>
+    <div class="set-row-line" style="display:block"><div style="margin-bottom:8px">Text size</div><div id="settings-content"></div></div>
   </div>
 </div>
 
@@ -1191,7 +1436,7 @@
 <div id="preset-overlay" class="modal-overlay-style" onclick="closePresetModal(event)">
   <div id="preset-box" class="modal-box-style">
     <div class="modal-header">
-      <span class="modal-title">⚡ PRESET WORKOUTS</span>
+      <span class="modal-title"><i class="ic" data-ic="bolt"></i>Preset workouts</span>
       <button class="btn-modal-close" onclick="closePresetModal()">✕</button>
     </div>
     <div id="preset-content"></div>
@@ -1200,65 +1445,59 @@
 
 <header>
   <div class="header-top">
-    <span class="logo">IRON<span>LOG</span></span>
-    <div style="display:flex;align-items:center;gap:8px;">
-      <button class="btn-theme-toggle" onclick="openSettings()" title="Settings" aria-label="Settings">⚙️</button>
-      <button class="btn-theme-toggle" onclick="openBodyTracker()" title="Body tracker" style="font-size:12px;letter-spacing:1px;">📊</button>
-      <span id="wakelock-dot" title="Screen awake"></span>
-      <div class="unit-toggle">
-        <button class="unit-btn active" id="btn-kg" onclick="setUnit('kg')">KG</button>
-        <button class="unit-btn" id="btn-lb" onclick="setUnit('lb')">LB</button>
-      </div>
-      <span class="date-chip" id="date-chip">TODAY</span>
+    <div class="head-title">
+      <span class="date-chip" id="date-chip">Today</span>
+      <span class="date-sub" id="date-sub"></span>
     </div>
+    <button class="btn-icon" onclick="openSettings()" title="Settings" aria-label="Settings"><i class="ic" data-ic="settings" data-size="20"></i></button>
   </div>
-  <nav>
-    <button class="nav-btn active" id="btn-nav-today" onclick="switchView('today')">⚡ WORKOUT</button>
-    <button class="nav-btn" id="btn-nav-history" onclick="switchView('history')">📅 HISTORY</button>
-    <button class="nav-btn" id="btn-nav-plans" onclick="switchView('plans')">📋 PLANS</button>
-  </nav>
 </header>
+<nav>
+  <button class="nav-btn active" id="btn-nav-today" onclick="switchView('today')"><i class="ic" data-ic="barbell" data-size="22"></i><span>Workout</span></button>
+  <button class="nav-btn" id="btn-nav-history" onclick="switchView('history')"><i class="ic" data-ic="calendar" data-size="22"></i><span>History</span></button>
+  <button class="nav-btn" id="btn-nav-plans" onclick="switchView('plans')"><i class="ic" data-ic="list" data-size="22"></i><span>Plans</span></button>
+</nav>
 
 <main id="main-today">
   <div id="volume-bar" class="volume-bar hidden">
     <div class="volume-bar-item">
-      <span class="volume-label">TODAY'S VOL.</span>
+      <span class="volume-label">Volume</span>
       <span class="volume-value" id="vol-today">0</span>
-      <span class="volume-unit" id="vol-unit-label">KG LIFTED</span>
+      <span class="volume-unit" id="vol-unit-label">kg lifted</span>
     </div>
     <div class="volume-bar-item">
-      <span class="volume-label">SETS</span>
+      <span class="volume-label">Sets</span>
       <span class="volume-value" id="vol-sets">0</span>
-      <span class="volume-unit" id="vol-sets-label">TOTAL</span>
+      <span class="volume-unit" id="vol-sets-label">total</span>
     </div>
     <div class="volume-bar-item">
-      <span class="volume-label">EXERCISES</span>
+      <span class="volume-label">Exercises</span>
       <span class="volume-value" id="vol-exercises">0</span>
-      <span class="volume-unit">TODAY</span>
+      <span class="volume-unit">today</span>
     </div>
   </div>
-  <div id="completed-banner" class="completed-banner hidden">✓ WORKOUT COMPLETED — you can still edit it</div>
+  <div id="completed-banner" class="completed-banner hidden">Workout completed — you can still edit it</div>
   <div id="goal-row" class="goal-row hidden"></div>
   <div id="exercise-list"></div>
   <div class="add-exercise-section">
     <div id="picker" class="picker hidden">
       <input class="picker-input" id="picker-input" placeholder="Search exercises..." oninput="renderPicker()" onkeydown="pickerKeydown(event)" autocomplete="off" />
       <div class="suggestion-list" id="suggestion-list"></div>
-      <button class="btn-cancel" onclick="closePicker()">CANCEL</button>
+      <button class="btn-cancel" onclick="closePicker()">Cancel</button>
     </div>
     <div class="add-row" id="add-row">
-      <button class="btn-add-exercise-small" onclick="openPicker()">+ ADD EXERCISE</button>
-      <button class="btn-presets" onclick="openPresetModal()">⚡ PRESETS</button>
+      <button class="btn-add-exercise-small" onclick="openPicker()"><i class="ic" data-ic="plus"></i>Add exercise</button>
+      <button class="btn-presets" onclick="openPresetModal()"><i class="ic" data-ic="bolt"></i>Presets</button>
     </div>
     <div id="repeat-row" class="hidden" style="margin-top:6px;">
-      <button class="btn-repeat-workout" onclick="repeatLastWorkout()">🔁 REPEAT LAST WORKOUT</button>
+      <button class="btn-repeat-workout" onclick="repeatLastWorkout()"><i class="ic" data-ic="repeat"></i>Repeat last workout</button>
     </div>
     <div id="notes-row" style="margin-top:4px;">
-      <div class="notes-label">WORKOUT NOTES</div>
+      <div class="notes-label">Workout notes</div>
       <textarea class="workout-notes-area" id="workout-notes" placeholder="How did it feel? Any pain, PRs, or observations..." oninput="saveNotes()" rows="2"></textarea>
     </div>
     <div id="save-preset-row" class="hidden" style="margin-top:8px;">
-      <button class="btn-repeat-workout" style="width:100%;" onclick="saveAsPreset()">⭐ SAVE AS MY PRESET</button>
+      <button class="btn-repeat-workout" style="width:100%;" onclick="saveAsPreset()"><i class="ic" data-ic="star"></i>Save as my preset</button>
     </div>
     <div id="complete-row" class="hidden" style="margin-top:8px;">
       <button class="btn-complete-workout" id="btn-complete" onclick="openCompleteSheet()">✓ COMPLETE WORKOUT</button>
@@ -1268,35 +1507,35 @@
 
 <main id="main-history" class="hidden">
   <div id="alltime-banner" class="alltime-banner hidden">
-    <div class="alltime-title">⚡ ALL-TIME STATS</div>
+    <div class="alltime-title">All-time stats</div>
     <div class="alltime-stats">
       <div class="alltime-item">
         <span class="alltime-value" id="at-volume">0</span>
-        <span class="alltime-label" id="at-unit-label">KG LIFTED</span>
+        <span class="alltime-label" id="at-unit-label">kg lifted</span>
       </div>
       <div class="alltime-item">
         <span class="alltime-value" id="at-workouts">0</span>
-        <span class="alltime-label">WORKOUTS</span>
+        <span class="alltime-label">workouts</span>
       </div>
       <div class="alltime-item">
         <span class="alltime-value" id="at-sets">0</span>
-        <span class="alltime-label">SETS</span>
+        <span class="alltime-label">sets</span>
       </div>
     </div>
   </div>
   <div id="volume-chart-section" class="chart-section hidden">
-    <div class="chart-title">📈 VOLUME LAST 14 WORKOUTS ({{ unit }})</div>
+    <div class="chart-title">Volume, last 14 workouts</div>
     <div class="chart-wrap">
       <div class="chart-bars" id="chart-bars"></div>
     </div>
   </div>
   <div class="data-tools-section" id="data-tools-section">
     <div class="data-tools-title">DATA TOOLS</div>
-    <button class="btn-complete-workout" style="margin-bottom:8px;" onclick="exportSpreadsheet()">📊 EXPORT TO EXCEL / GOOGLE SHEETS</button>
+    <button class="btn-complete-workout" style="margin-bottom:8px;" onclick="exportSpreadsheet()"><i class="ic" data-ic="table"></i>Export to Excel / Google Sheets</button>
     <div class="data-tools-row">
-      <button class="btn-data-tool" onclick="exportJSON()">⬇ BACKUP (JSON)</button>
-      <button class="btn-data-tool" onclick="exportCSV()">⬇ EXPORT CSV</button>
-      <button class="btn-data-tool" onclick="triggerImport()">⬆ IMPORT JSON</button>
+      <button class="btn-data-tool" onclick="exportJSON()"><i class="ic" data-ic="download"></i>Backup (JSON)</button>
+      <button class="btn-data-tool" onclick="exportCSV()"><i class="ic" data-ic="download"></i>Export CSV</button>
+      <button class="btn-data-tool" onclick="triggerImport()"><i class="ic" data-ic="upload"></i>Import JSON</button>
     </div>
     <input type="file" id="import-file-input" accept=".json" style="display:none" onchange="importJSON(event)" />
   </div>
@@ -2435,7 +2674,7 @@ function openGuide(name) {
 
   box.innerHTML = `
     ${g ? `
-      ${g.mu ? `<div class="guide-muscles">💪 ${esc(g.mu)}</div>` : ''}
+      ${g.mu ? `<div class="guide-muscles">${ic('target', 15)} ${esc(g.mu)}</div>` : ''}
       ${g.note ? `<div class="guide-variant"><div class="guide-h">THIS VARIATION</div>${esc(g.note)}${g.base ? `<div class="guide-variant-base">Base technique: ${esc(g.base)} ↓</div>` : ''}</div>` : ''}
       ${g.su ? `<div class="guide-section"><div class="guide-h">SETUP</div><div class="guide-text">${esc(g.su)}</div></div>` : ''}
       ${list('HOW TO DO IT', g.st, true)}
@@ -2462,8 +2701,8 @@ function openGuide(name) {
 
     <div class="guide-section">
       <div class="guide-h">MORE</div>
-      ${nsca.map(l => `<a class="guide-more-link" href="${l.url}" target="_blank" rel="noopener noreferrer">📘 ${esc(l.title)} <span>NSCA ↗</span></a>`).join('')}
-      <a class="guide-more-link" href="${search}" target="_blank" rel="noopener noreferrer">🔎 Search YouTube for "${esc(name)} proper form" <span>↗</span></a>
+      ${nsca.map(l => `<a class="guide-more-link" href="${l.url}" target="_blank" rel="noopener noreferrer">${ic('book', 15)} ${esc(l.title)} <span>NSCA ↗</span></a>`).join('')}
+      <a class="guide-more-link" href="${search}" target="_blank" rel="noopener noreferrer">${ic('search', 15)} Search YouTube for "${esc(name)} proper form" <span>↗</span></a>
     </div>
   `;
   document.getElementById('guide-offline').classList.toggle('hidden', navigator.onLine !== false);
@@ -2504,7 +2743,7 @@ function closeModal(e) {
 
 const PRESETS = [
   {
-    id: 'upper', icon: '💪', name: 'Upper Body',
+    id: 'upper', icon: '<i class=\"ic\" data-ic=\"barbell\" data-size=\"26\"></i>', name: 'Upper Body',
     desc: 'Chest, back, shoulders & arms',
     levels: {
       beginner: {
@@ -2546,7 +2785,7 @@ const PRESETS = [
     }
   },
   {
-    id: 'lower', icon: '🦵', name: 'Lower Body',
+    id: 'lower', icon: '<i class=\"ic\" data-ic=\"activity\" data-size=\"26\"></i>', name: 'Lower Body',
     desc: 'Quads, hamstrings, glutes & calves',
     levels: {
       beginner: {
@@ -2585,7 +2824,7 @@ const PRESETS = [
     }
   },
   {
-    id: 'push', icon: '🔼', name: 'Push',
+    id: 'push', icon: '<i class=\"ic\" data-ic=\"arrowUp\" data-size=\"26\"></i>', name: 'Push',
     desc: 'Chest, shoulders & triceps',
     levels: {
       beginner: {
@@ -2625,7 +2864,7 @@ const PRESETS = [
     }
   },
   {
-    id: 'pull', icon: '🔽', name: 'Pull',
+    id: 'pull', icon: '<i class=\"ic\" data-ic=\"arrowDown\" data-size=\"26\"></i>', name: 'Pull',
     desc: 'Back & biceps',
     levels: {
       beginner: {
@@ -2664,7 +2903,7 @@ const PRESETS = [
     }
   },
   {
-    id: 'legs', icon: '🏋️', name: 'Legs',
+    id: 'legs', icon: '<i class=\"ic\" data-ic=\"dumbbell\" data-size=\"26\"></i>', name: 'Legs',
     desc: 'Full lower body focus',
     levels: {
       beginner: {
@@ -2705,7 +2944,7 @@ const PRESETS = [
     }
   },
   {
-    id: 'abs', icon: '🎯', name: 'Abs & Core',
+    id: 'abs', icon: '<i class=\"ic\" data-ic=\"target\" data-size=\"26\"></i>', name: 'Abs & Core',
     desc: 'Core strength & stability',
     levels: {
       beginner: {
@@ -2743,7 +2982,7 @@ const PRESETS = [
     }
   },
   {
-    id: 'fullbody', icon: '⚡', name: 'Full Body',
+    id: 'fullbody', icon: '<i class=\"ic\" data-ic=\"bolt\" data-size=\"26\"></i>', name: 'Full Body',
     desc: 'Hit everything in one session',
     levels: {
       beginner: {
@@ -2785,7 +3024,7 @@ const PRESETS = [
     }
   },
   {
-    id: 'cardio', icon: '🔥', name: 'Cardio & Conditioning',
+    id: 'cardio', icon: '<i class=\"ic\" data-ic=\"flame\" data-size=\"26\"></i>', name: 'Cardio & Conditioning',
     desc: 'Get your heart rate up',
     levels: {
       beginner: {
@@ -2851,7 +3090,7 @@ function renderPresetContent() {
       <div class="preset-grid" style="margin-bottom:14px;">
         ${customPresets.map(c => `
           <button class="preset-card" onclick="showCustomPreset('${c.id}')">
-            <span class="preset-card-icon">⭐</span>
+            <span class="preset-card-icon">${ic('star', 26)}</span>
             <span class="preset-card-name">${esc(c.name)}</span>
             <span class="preset-card-count">${c.exercises.length} exercises</span>
           </button>`).join('')}
@@ -2876,7 +3115,7 @@ function renderPresetContent() {
     box.innerHTML = `
       <button class="btn-back-presets" onclick="presetView='grid'; renderPresetContent()">← BACK TO PRESETS</button>
       <div style="display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--border);">
-        <span style="font-size:28px;">⭐</span>
+        <span class="preset-card-icon">${ic('star', 28)}</span>
         <div style="font-size:16px;font-weight:bold;letter-spacing:1px;">${esc(c.name)}</div>
       </div>
       <div class="preset-exercises-list">
@@ -2886,7 +3125,7 @@ function renderPresetContent() {
               <span class="preset-ex-name">${esc(ex.name)}</span>
               <span class="preset-ex-sets">${esc(ex.sets)} sets × ${esc(ex.reps)}${/\d\s*s\b|max|hold|min|each/i.test(ex.reps) ? '' : ' reps'}</span>
             </div>
-            <button class="preset-ex-guide" onclick="openGuide('${jsq(ex.name)}')">GUIDE</button>
+            <button class="preset-ex-guide" onclick="openGuide('${jsq(ex.name)}')">${ic('book', 15)}Guide</button>
           </div>`).join('')}
       </div>
       <button class="btn-load-preset" onclick="loadCustomPreset('${c.id}')">+ LOAD INTO WORKOUT</button>
@@ -2920,7 +3159,7 @@ function renderPresetContent() {
           ${['beginner','intermediate','advanced'].map(l => `
             <button class="level-tab ${l} ${selectedLevel===l?'active':''}"
               onclick="selectedLevel='${l}'; renderPresetContent()">
-              ${l === 'beginner' ? '🟢' : l === 'intermediate' ? '🟡' : '🔴'} ${LEVEL_LABELS[l]}
+              <i class="lvl-dot ${l === 'beginner' ? 'lvl-low' : l === 'intermediate' ? 'lvl-mid' : 'lvl-high'}"></i>${LEVEL_LABELS[l]}
             </button>
           `).join('')}
         </div>
@@ -2940,7 +3179,7 @@ function renderPresetContent() {
                   <span class="preset-ex-sets">${ex.sets} sets × ${ex.reps}${/\d\s*s\b|max|hold|min|each/i.test(ex.reps) ? '' : ' reps'}</span>
                 </div>
                 <div style="display:flex;gap:6px;align-items:center;">
-                  <button class="preset-ex-guide" onclick="openGuide('${jsq(ex.name)}')">GUIDE</button>
+                  <button class="preset-ex-guide" onclick="openGuide('${jsq(ex.name)}')">${ic('book', 15)}Guide</button>
                   ${done ? `<span style="font-size:9px;color:var(--muted);">✓ ADDED</span>` : ''}
                 </div>
               </div>
@@ -3126,9 +3365,9 @@ function renderVolumeBar() {
     bar.classList.remove('hidden');
     document.getElementById('vol-today').textContent = vol > 0 ? fmtVol(vol) : '—';
     document.getElementById('vol-sets').textContent = allSets;
-    document.getElementById('vol-sets-label').textContent = warm ? 'INCL. ' + warm + 'W' : 'TOTAL';
+    document.getElementById('vol-sets-label').textContent = warm ? 'incl. ' + warm + ' warm-up' : 'total';
     document.getElementById('vol-exercises').textContent = exCount;
-    document.getElementById('vol-unit-label').textContent = unit.toUpperCase() + ' LIFTED';
+    document.getElementById('vol-unit-label').textContent = unit + ' lifted';
   }
 }
 
@@ -3148,8 +3387,10 @@ function switchView(view) {
 }
 
 function renderDateChip() {
-  const chip = document.getElementById('date-chip');
-  chip.textContent = selectedDate === getTodayKey() ? 'TODAY' : formatDate(selectedDate).toUpperCase();
+  const isToday = selectedDate === getTodayKey();
+  const d = parseDateKey(selectedDate);
+  document.getElementById('date-chip').textContent = isToday ? 'Today' : d.toLocaleDateString('en-US', { weekday: 'long' });
+  document.getElementById('date-sub').textContent = d.toLocaleDateString('en-US', { weekday: isToday ? 'short' : undefined, month: 'long', day: 'numeric', year: d.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined });
 }
 
 // Most recent earlier day that actually has exercises
@@ -3167,9 +3408,9 @@ function renderGoalRow(workout) {
   const g = GOALS[workout.goal];
   row.innerHTML = g
     ? `<div class="goal-row-left"><span class="goal-row-label">GOAL</span><span class="goal-row-name">${g.label}</span><span class="goal-row-meta">${g.sets} × ${g.reps} · rest ${fmtRest(g.rest)}</span></div>
-       <button class="btn-goal-change" onclick="openGoalSheet('change')">CHANGE</button>`
+       <button class="btn-goal-change" onclick="openGoalSheet('change')">Change</button>`
     : `<div class="goal-row-left"><span class="goal-row-label">GOAL</span><span class="goal-row-meta">Not set — targets come from your plan, if any</span></div>
-       <button class="btn-goal-change" onclick="openGoalSheet('change')">SET GOAL</button>`;
+       <button class="btn-goal-change" onclick="openGoalSheet('change')">Set goal</button>`;
 }
 
 // ---- TODAY ----
@@ -3200,7 +3441,7 @@ function renderToday() {
   list.innerHTML = '';
 
   if (workout.exercises.length === 0) {
-    list.innerHTML = `<div class="empty-state"><div class="empty-icon">💪</div><div class="empty-text">No exercises yet.</div><div class="empty-subtext">Add one below to start.</div></div>`;
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">${ic('barbell', 48)}</div><div class="empty-text">No exercises yet</div><div class="empty-subtext">Add one below to start.</div></div>`;
   } else {
     workout.exercises.forEach(ex => {
       const nq = jsq(ex.name);
@@ -3209,7 +3450,7 @@ function renderToday() {
       card.id = 'card-' + ex.name.replace(/[^a-zA-Z0-9]/g,'_');
 
       const isCardio = CATEGORIES['Cardio'].includes(ex.name);
-      const targetLine = ex.target ? `<div class="target-hint">🎯 Target: <span>${esc(ex.target.sets)} × ${esc(ex.target.reps)}</span>${GOALS[workout.goal] && !isCardio ? ' · rest ' + fmtRest(GOALS[workout.goal].rest) : ''}</div>` : '';
+      const targetLine = ex.target ? `<div class="target-hint">Target <span>${esc(ex.target.sets)} × ${esc(ex.target.reps)}</span>${GOALS[workout.goal] && !isCardio ? ' · rest ' + fmtRest(GOALS[workout.goal].rest) : ''}</div>` : '';
 
       let setsHTML = '';
       if (activeExercise === ex.name) {
@@ -3234,7 +3475,7 @@ function renderToday() {
               </div>
             ` : ''}
             <button class="btn-add-set" onclick="openCardioModal('${nq}')">
-              ${cl ? '✏️ EDIT CARDIO SESSION' : '🏃 LOG CARDIO SESSION'}
+              ${cl ? ic('edit') + 'Edit cardio session' : ic('heart') + 'Log cardio session'}
             </button>
           </div>`;
         } else {
@@ -3249,7 +3490,7 @@ function renderToday() {
               <span class="set-label">#</span>
               <span class="set-label">REPS</span>
               <span class="set-label">WEIGHT (${unit.toUpperCase()})</span>
-              <span class="set-label">DONE</span>
+              <span class="set-label"></span>
               <span></span>
             </div>
             ${ex.sets.map((s, i) => {
@@ -3265,19 +3506,19 @@ function renderToday() {
                 <input class="set-input" type="number" inputmode="decimal" placeholder="0" value="${wVal}"
                   onfocus="this.select()"
                   onchange="updateSet('${nq}',${i},'weight',this.value)" />
-                <button class="btn-set-done${s.done ? ' active' : ''}" onclick="toggleSetDone('${nq}',${i})" aria-label="Mark set done">✓</button>
+                <button class="btn-set-done${s.done ? ' active' : ''}" onclick="toggleSetDone('${nq}',${i})" aria-label="Mark set done">${ic(s.done ? 'checkCircle' : 'circle', 28)}</button>
                 <button class="btn-remove-set" onclick="removeSet('${nq}',${i})" aria-label="Delete set">−</button>
               </div>`;
             }).join('')}
             <div style="display:flex;gap:6px;margin-top:4px;">
-              <button class="btn-add-set" style="flex:2;" onclick="addSet('${nq}')">+ ADD SET</button>
-              <button class="btn-warmup-toggle" onclick="addWarmupSet('${nq}')">+ WARM-UP</button>
+              <button class="btn-add-set" style="flex:2;" onclick="addSet('${nq}')">${ic('plus', 16)}Add set</button>
+              <button class="btn-warmup-toggle" onclick="addWarmupSet('${nq}')">${ic('plus', 16)}Warm-up</button>
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:2px;">
               <div style="display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted);">
-                ${prForEx ? `🏆 PR: <span class="pr-badge">${prForEx.reps} reps @ ${fmtW(convertW(prForEx.weight, unitOf(prForEx), unit))}${unit}</span> <span style="color:#556;">${formatDate(prForEx.date)}</span>` : ''}
+                ${prForEx ? `${ic('trophy', 15)} PR <span class="pr-badge">${prForEx.reps} reps @ ${fmtW(convertW(prForEx.weight, unitOf(prForEx), unit))}${unit}</span> <span style="color:#556;">${formatDate(prForEx.date)}</span>` : ''}
               </div>
-              <button class="btn-guide" onclick="openProgress('${nq}')">📈 PROGRESS</button>
+              <button class="btn-guide" onclick="openProgress('${nq}')">${ic('trend', 16)}Progress</button>
             </div>
           </div>`;
         }
@@ -3290,20 +3531,20 @@ function renderToday() {
         const vol = totalVolume(ex.sets);
         meta = setCountLabel(ex.sets) + (vol > 0 ? ' · ' + fmtVol(vol) + ' ' + unit + ' vol' : '');
       }
-      if (ex.target) meta = '🎯 ' + esc(ex.target.sets) + '×' + esc(ex.target.reps) + ' · ' + meta;
+      if (ex.target) meta = 'Target ' + esc(ex.target.sets) + '×' + esc(ex.target.reps) + ' · ' + meta;
 
       card.setAttribute('draggable', 'true');
       card.setAttribute('data-name', ex.name);
       card.innerHTML = `
         <div class="exercise-header" onclick="toggleExercise('${nq}')">
-          <span class="drag-handle" onclick="event.stopPropagation()" ontouchstart="dragTouchStart(event)" ontouchmove="dragTouchMove(event)" ontouchend="dragTouchEnd(event)">⠿</span>
+          <span class="drag-handle" onclick="event.stopPropagation()" ontouchstart="dragTouchStart(event)" ontouchmove="dragTouchMove(event)" ontouchend="dragTouchEnd(event)">${ic('grip', 16)}</span>
           <div class="exercise-left">
             <span class="exercise-name">${esc(ex.name)}</span>
             <span class="exercise-meta">${meta}</span>
           </div>
           <div class="exercise-right">
-            <button class="btn-guide" onclick="event.stopPropagation(); openGuide('${nq}')">GUIDE</button>
-            <button class="btn-remove-exercise" onclick="event.stopPropagation(); confirmRemove('${nq}')">✕</button>
+            <button class="ex-btn" onclick="event.stopPropagation(); openGuide('${nq}')" aria-label="How to do it">${ic('book')}</button>
+            <button class="ex-btn" onclick="event.stopPropagation(); openExMenu('${nq}')" aria-label="More options">${ic('dots')}</button>
             <span class="chevron-icon">${activeExercise === ex.name ? '▲' : '▼'}</span>
           </div>
         </div>
@@ -3322,7 +3563,7 @@ function renderToday() {
     document.getElementById('add-row').classList.remove('hidden');
     document.getElementById('complete-row').classList.toggle('hidden', !hasExercises);
     document.getElementById('save-preset-row').classList.toggle('hidden', !hasExercises);
-    document.getElementById('btn-complete').textContent = workout.completed ? '✓ COMPLETED · VIEW SUMMARY' : '✓ COMPLETE WORKOUT';
+    document.getElementById('btn-complete').innerHTML = ic('check') + (workout.completed ? 'Completed · view summary' : 'Complete workout');
   }
 
   initDragEvents();
@@ -3464,6 +3705,20 @@ function addExercise(name) {
   if (wasEmpty && !workout.goalAsked) openGoalSheet('manual');
 }
 
+function openExMenu(name) {
+  document.getElementById('exmenu-name').textContent = name;
+  const isCardio = CATEGORIES['Cardio'].includes(name);
+  document.getElementById('exmenu-progress').classList.toggle('hidden', isCardio);
+  document.getElementById('exmenu-guide').onclick = () => { closeExMenu(); openGuide(name); };
+  document.getElementById('exmenu-progress').onclick = () => { closeExMenu(); openProgress(name); };
+  document.getElementById('exmenu-remove').onclick = () => { closeExMenu(); confirmRemove(name); };
+  document.getElementById('exmenu-overlay').classList.add('open');
+}
+
+function closeExMenu(e) {
+  if (!e || e.target === document.getElementById('exmenu-overlay')) document.getElementById('exmenu-overlay').classList.remove('open');
+}
+
 function confirmRemove(name) {
   document.getElementById('confirm-ex-name').textContent = name;
   document.getElementById('btn-confirm-remove').onclick = () => {
@@ -3597,7 +3852,7 @@ function updateSet(name, idx, field, val) {
   // Update exercise meta without re-render (preserve focus)
   const vol = totalVolume(ex.sets);
   const metaEl = document.querySelector('#card-' + name.replace(/[^a-zA-Z0-9]/g,'_') + ' .exercise-meta');
-  if (metaEl) metaEl.textContent = (ex.target ? '🎯 ' + ex.target.sets + '×' + ex.target.reps + ' · ' : '') + setCountLabel(ex.sets) + (vol > 0 ? ' · ' + fmtVol(vol) + ' ' + unit + ' vol' : '');
+  if (metaEl) metaEl.textContent = (ex.target ? 'Target ' + ex.target.sets + '×' + ex.target.reps + ' · ' : '') + setCountLabel(ex.sets) + (vol > 0 ? ' · ' + fmtVol(vol) + ' ' + unit + ' vol' : '');
   renderVolumeBar();
 }
 
@@ -3624,8 +3879,8 @@ function pickerKeydown(e) {
 }
 
 const CATEGORY_ICONS = {
-  'Chest': '🏋️', 'Back': '🔙', 'Shoulders': '💪',
-  'Biceps': '💪', 'Triceps': '💪', 'Forearms & Grip': '✊', 'Legs': '🦵', 'Core': '🎯', 'Calisthenics': '🤸', 'Cardio': '🏃'
+  'Chest': 'barbell', 'Back': 'barbell', 'Shoulders': 'barbell',
+  'Biceps': 'barbell', 'Triceps': 'barbell', 'Forearms & Grip': 'barbell', 'Legs': 'activity', 'Core': 'target', 'Calisthenics': 'rings', 'Cardio': 'heart'
 };
 
 let openCategories = new Set();
@@ -3690,7 +3945,7 @@ function renderPicker() {
           const gb = document.createElement('button');
           gb.className = 'btn-guide';
           gb.style.cssText = 'margin-right:12px;flex-shrink:0;';
-          gb.textContent = 'GUIDE';
+          gb.innerHTML = ic('book', 15) + 'Guide';
           gb.onclick = (e) => { e.stopPropagation(); openGuide(name); };
           row.appendChild(gb);
         }
@@ -3715,7 +3970,7 @@ function renderPicker() {
         const gb = document.createElement('button');
         gb.className = 'btn-guide';
         gb.style.cssText = 'margin-right:12px;flex-shrink:0;';
-        gb.textContent = 'GUIDE';
+        gb.innerHTML = ic('book', 15) + 'Guide';
         gb.onclick = () => openGuide(name);
         row.appendChild(gb);
       }
@@ -3739,7 +3994,7 @@ function renderVolumeChart(dates) {
   const section = document.getElementById('volume-chart-section');
   if (!dates || dates.length === 0) { section.classList.add('hidden'); return; }
   section.classList.remove('hidden');
-  section.querySelector('.chart-title').textContent = '📈 VOLUME LAST 14 WORKOUTS (' + unit.toUpperCase() + ')';
+  section.querySelector('.chart-title').textContent = 'Volume, last 14 workouts (' + unit + ')';
   const last14 = dates.slice(0, 14).reverse();
   const vols = last14.map(d => workoutVolume(data[d]));
   const maxVol = Math.max(...vols, 1);
@@ -3766,12 +4021,12 @@ function renderHistory() {
   if (dates.length === 0) {
     banner.classList.add('hidden');
     document.getElementById('volume-chart-section').classList.add('hidden');
-    listEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No history yet.</div><div class="empty-subtext">Complete a workout to see it here.</div></div>`;
+    listEl.innerHTML = `<div class="empty-state"><div class="empty-icon">${ic('calendar', 48)}</div><div class="empty-text">No history yet</div><div class="empty-subtext">Complete a workout to see it here.</div></div>`;
   } else {
     const stats = allTimeStats();
     banner.classList.remove('hidden');
     document.getElementById('at-volume').textContent = stats.totalVol > 0 ? fmtVol(stats.totalVol) : '—';
-    document.getElementById('at-unit-label').textContent = unit.toUpperCase() + ' LIFTED';
+    document.getElementById('at-unit-label').textContent = unit + ' lifted';
     document.getElementById('at-workouts').textContent = stats.workouts;
     document.getElementById('at-sets').textContent = stats.totalSets;
 
@@ -3782,12 +4037,12 @@ function renderHistory() {
       const allSets = w.exercises.reduce((s,e) => s.concat(e.sets || []), []);
       const vol = workoutVolume(w);
       const names = w.exercises.map(e => esc(e.name)).join(' · ');
-      const label = date === today ? 'TODAY' : formatDate(date).toUpperCase();
+      const label = date === today ? 'Today' : formatDate(date);
 
       const card = document.createElement('div');
       card.className = 'history-card' + (date === selectedDate ? ' active' : '');
       card.innerHTML = `
-        <div class="history-date">${label}${w.completed ? ' <span class="done-badge">✓ DONE</span>' : ''}</div>
+        <div class="history-date">${label}${w.completed ? ' <span class="done-badge">✓ Done</span>' : ''}</div>
         <div class="history-stats">
           <span class="history-badge">${w.exercises.length} exercise${w.exercises.length === 1 ? '' : 's'}</span>
           <span class="history-badge">${setCountLabel(allSets)}</span>
@@ -3908,7 +4163,7 @@ function closeProgress(e) {
 const WORKOUT_PLANS = [
   {
     id: 'beginner3',
-    icon: '🌱',
+    icon: '<i class=\"ic\" data-ic=\"leaf\" data-size=\"26\"></i>',
     name: 'Beginner Full Body',
     duration: '8 Weeks',
     days: '3 days/week',
@@ -4014,7 +4269,7 @@ const WORKOUT_PLANS = [
   },
   {
     id: 'ppl',
-    icon: '🔁',
+    icon: '<i class=\"ic\" data-ic=\"repeat\" data-size=\"26\"></i>',
     name: 'Push / Pull / Legs',
     duration: '8 Weeks',
     days: '6 days/week',
@@ -4194,7 +4449,7 @@ const WORKOUT_PLANS = [
   },
   {
     id: 'upperlower',
-    icon: '⚖️',
+    icon: '<i class=\"ic\" data-ic=\"scale\" data-size=\"26\"></i>',
     name: 'Upper / Lower Split',
     duration: '8 Weeks',
     days: '4 days/week',
@@ -4328,7 +4583,7 @@ const WORKOUT_PLANS = [
   },
   {
     id: 'strength5',
-    icon: '🏆',
+    icon: '<i class=\"ic\" data-ic=\"trophy\" data-size=\"26\"></i>',
     name: '5-Day Strength',
     duration: '8 Weeks',
     days: '5 days/week',
@@ -4484,7 +4739,7 @@ const WORKOUT_PLANS = [
 const EXTRA_PLANS = [
   {
     id: 'fatloss',
-    icon: '🔥',
+    icon: '<i class=\"ic\" data-ic=\"flame\" data-size=\"26\"></i>',
     name: 'Fat Loss Circuit',
     duration: '8 Weeks',
     days: '4 days/week',
@@ -4634,7 +4889,7 @@ const EXTRA_PLANS = [
   },
   {
     id: 'glutes',
-    icon: '🍑',
+    icon: '<i class=\"ic\" data-ic=\"target\" data-size=\"26\"></i>',
     name: 'Glute & Leg Sculpt',
     duration: '8 Weeks',
     days: '4 days/week',
@@ -4767,7 +5022,7 @@ const EXTRA_PLANS = [
   },
   {
     id: 'athletic',
-    icon: '⚡',
+    icon: '<i class=\"ic\" data-ic=\"bolt\" data-size=\"26\"></i>',
     name: 'Athletic Performance',
     duration: '8 Weeks',
     days: '5 days/week',
@@ -4909,7 +5164,7 @@ const EXTRA_PLANS = [
   },
   {
     id: 'home',
-    icon: '🏠',
+    icon: '<i class=\"ic\" data-ic=\"home\" data-size=\"26\"></i>',
     name: 'Home / No-Equipment',
     duration: '8 Weeks',
     days: '4 days/week',
@@ -5041,7 +5296,7 @@ const EXTRA_PLANS = [
   },
   {
     id: 'endurance',
-    icon: '🏃',
+    icon: '<i class=\"ic\" data-ic=\"heart\" data-size=\"26\"></i>',
     name: 'Endurance & Cardio Base',
     duration: '8 Weeks',
     days: '5 days/week',
@@ -5147,7 +5402,7 @@ const EXTRA_PLANS = [
   },
   {
     id: 'mobility',
-    icon: '🧘',
+    icon: '<i class=\"ic\" data-ic=\"moon\" data-size=\"26\"></i>',
     name: 'Mobility & Recovery',
     duration: '4 Weeks',
     days: '3 days/week',
@@ -5235,7 +5490,7 @@ const EXTRA_PLANS = [
 const DUMBBELL_PLAN = [
   {
     id: 'dumbbell',
-    icon: '🏋️',
+    icon: '<i class=\"ic\" data-ic=\"dumbbell\" data-size=\"26\"></i>',
     name: 'Dumbbell Only',
     duration: '8 Weeks',
     days: '4 days/week',
@@ -5459,7 +5714,7 @@ const HOLD_EXERCISES = new Set(['Plank','Weighted Plank','RKC Plank','Long Lever
 
 // ── CALISTHENICS PRESET ────────────────────────────────────────────────────
 PRESETS.push({
-  id: 'calisthenics', icon: '🤸', name: 'Calisthenics',
+  id: 'calisthenics', icon: '<i class=\"ic\" data-ic=\"rings\" data-size=\"26\"></i>', name: 'Calisthenics',
   desc: 'Bodyweight strength & skills — bar and dip station',
   levels: {
     beginner: {
@@ -5506,7 +5761,7 @@ PRESETS.push({
 const CALISTHENICS_PLAN = [
   {
     id: 'calisthenics',
-    icon: '🤸',
+    icon: '<i class=\"ic\" data-ic=\"rings\" data-size=\"26\"></i>',
     name: 'Calisthenics',
     duration: '8 Weeks',
     days: '3 days/week',
@@ -5629,15 +5884,15 @@ let selectedPlanCategory = 'all';
 
 const PLAN_CATEGORIES = [
   { id: 'all',        label: 'All' },
-  { id: 'strength',   label: '💪 Strength' },
-  { id: 'fat-loss',   label: '🔥 Fat Loss' },
-  { id: 'body-focus', label: '🍑 Body Focus' },
-  { id: 'athletic',   label: '⚡ Athletic' },
-  { id: 'cardio',     label: '🏃 Cardio' },
-  { id: 'home',       label: '🏠 Home' },
-  { id: 'dumbbell',   label: '🏋️ Dumbbell' },
-  { id: 'calisthenics', label: '🤸 Calisthenics' },
-  { id: 'recovery',   label: '🧘 Recovery' },
+  { id: 'strength',   label: 'Strength' },
+  { id: 'fat-loss',   label: 'Fat loss' },
+  { id: 'body-focus', label: 'Body focus' },
+  { id: 'athletic',   label: 'Athletic' },
+  { id: 'cardio',     label: 'Cardio' },
+  { id: 'home',       label: 'Home' },
+  { id: 'dumbbell',   label: 'Dumbbell' },
+  { id: 'calisthenics', label: 'Calisthenics' },
+  { id: 'recovery',   label: 'Recovery' },
 ];
 
 function renderPlans() {
@@ -5666,7 +5921,7 @@ function renderPlans() {
       <div style="font-size:11px;color:var(--muted);letter-spacing:1px;margin-bottom:10px;">
         ${filtered.length} PROGRAM${filtered.length !== 1 ? 'S' : ''}
       </div>
-      ${filtered.length === 0 ? `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No programs in this category.</div></div>` : ''}
+      ${filtered.length === 0 ? `<div class="empty-state"><div class="empty-icon">${ic('list', 48)}</div><div class="empty-text">No programs in this category</div></div>` : ''}
       ${filtered.map(p => `
         <div class="plan-card" onclick="showPlanDetail('${p.id}')">
           <div class="plan-card-header">
@@ -5722,7 +5977,7 @@ function renderPlans() {
       ${week.days.map((day, di) => {
         if (day.rest) return `
           <div class="plan-rest-day">
-            <span class="plan-rest-icon">😴</span>
+            <span class="plan-rest-icon">${ic('moon', 20)}</span>
             <span class="plan-rest-text">${day.label} — Rest & Recovery</span>
           </div>
         `;
@@ -5809,7 +6064,7 @@ function openCompleteSheet() {
 
   const box = document.getElementById('complete-content');
   box.innerHTML = `
-    <div class="complete-emoji">${workout.completed ? '✅' : '🎉'}</div>
+    <div class="complete-emoji">${workout.completed ? ic('checkCircle', 56) : ic('trophy', 56)}</div>
     <div class="complete-title">${workout.completed ? 'WORKOUT SUMMARY' : 'WORKOUT COMPLETE'}</div>
     <div class="complete-subtitle">${msg}</div>
 
@@ -5848,7 +6103,7 @@ function openCompleteSheet() {
       ${cardioExs.map(ex => '<div class="complete-cardio-row"><span class="complete-ex-name">' + ex.name + '</span><span class="complete-ex-detail">' + ex.cardioLog.duration + ' min · ' + ex.cardioLog.calories + ' cal · ' + ex.cardioLog.intensity + '</span></div>').join('')}
     </div>` : ''}
 
-    <button class="btn-done-complete" onclick="finishWorkout()">${workout.completed ? 'CLOSE' : 'DONE 💪'}</button>
+    <button class="btn-done-complete" onclick="finishWorkout()">${workout.completed ? 'Close' : 'Done'}</button>
     ${workout.completed ? '' : '<button class="btn-keep-going" onclick="closeCompleteSheet()">KEEP GOING →</button>'}
     <div class="progress-note" style="text-align:center;margin-top:10px;">${activeProgram && workout.fromPlan && !workout.programAdvanced ? 'DONE also moves your program to its next day. ' : ''}You can still edit this workout afterwards from History.</div>
   `;
@@ -5999,10 +6254,10 @@ function logCardio() {
 // ── WORKOUT GOALS ──────────────────────────────────────────────────────────
 // Set/rep/rest guides per training goal (general strength & conditioning guidelines)
 const GOALS = {
-  strength:  { label: '💪 STRENGTH',    short: 'Strength',  sets: '4', reps: '3–6',   rest: 180, desc: 'Heavy weight, low reps. Guide: 2–6 sets of 6 or fewer reps, 2–5 min rest.' },
-  power:     { label: '⚡ POWER',       short: 'Power',     sets: '4', reps: '1–5',   rest: 180, desc: 'Explosive, fast reps — stop well short of failure. Guide: 3–5 sets of 1–5 reps, 2–5 min rest.' },
-  size:      { label: '🏋️ MUSCLE SIZE', short: 'Size',      sets: '4', reps: '6–12',  rest: 60,  desc: 'Moderate weight, more volume. Guide: 3–6 sets of 6–12 reps, 30–90s rest.' },
-  endurance: { label: '🔁 ENDURANCE',   short: 'Endurance', sets: '3', reps: '12–20', rest: 30,  desc: 'Lighter weight, high reps. Guide: 2–3 sets of 12+ reps, 30s or less rest.' },
+  strength:  { label: 'Strength',    short: 'Strength',  sets: '4', reps: '3–6',   rest: 180, desc: 'Heavy weight, low reps. Guide: 2–6 sets of 6 or fewer reps, 2–5 min rest.' },
+  power:     { label: 'Power',       short: 'Power',     sets: '4', reps: '1–5',   rest: 180, desc: 'Explosive, fast reps — stop well short of failure. Guide: 3–5 sets of 1–5 reps, 2–5 min rest.' },
+  size:      { label: 'Muscle size', short: 'Size',      sets: '4', reps: '6–12',  rest: 60,  desc: 'Moderate weight, more volume. Guide: 3–6 sets of 6–12 reps, 30–90s rest.' },
+  endurance: { label: 'Endurance',   short: 'Endurance', sets: '3', reps: '12–20', rest: 30,  desc: 'Lighter weight, high reps. Guide: 2–3 sets of 12+ reps, 30s or less rest.' },
 };
 
 function fmtRest(sec) {
@@ -6183,7 +6438,6 @@ function setTextSize(size) {
 
 function renderSettings() {
   document.getElementById('settings-content').innerHTML = `
-    <div class="body-label">TEXT SIZE</div>
     <div class="intensity-grid" style="grid-template-columns:repeat(4,1fr);">
       ${[['s','A','SMALL'],['m','A','NORMAL'],['l','A','LARGE'],['xl','A','X-LARGE']].map(([id, a, lbl]) => `
         <button class="intensity-btn${textSize === id ? ' active' : ''}" onclick="setTextSize('${id}')">
@@ -6243,7 +6497,7 @@ function openRestTimer(exerciseName, seconds) {
 function showRestOverlay() {
   document.getElementById('rt-exercise-name').textContent = restTimerExercise;
   document.getElementById('rt-label').textContent = 'REST TIMER';
-  document.getElementById('btn-rest-skip').textContent = 'SKIP REST ✕';
+  document.getElementById('btn-rest-skip').textContent = 'Skip rest';
   document.getElementById('rest-timer-overlay').classList.add('open');
   document.querySelectorAll('.rest-timer-preset').forEach(b => {
     b.classList.toggle('active', parseInt(b.dataset.sec) === restTimerTotal);
@@ -6275,7 +6529,7 @@ function finishRest(lateBy) {
   if (lateBy > 3) {
     // Finished while you were away: stay on screen until you tap
     document.getElementById('rt-label').textContent = 'REST FINISHED ' + fmtAgo(lateBy) + ' AGO';
-    document.getElementById('btn-rest-skip').textContent = "LET'S GO →";
+    document.getElementById('btn-rest-skip').textContent = "Let's go";
   } else {
     document.getElementById('rt-label').textContent = 'REST DONE';
     setTimeout(() => { if (restFinished) closeRestTimer(); }, 2500);
@@ -6435,8 +6689,8 @@ function renderActiveProgramBanner() {
       <span class="ap-prog">${week.label.split('·')[0].trim()} · ${day ? esc(day.label) : ''} · ${Math.max(completedDays - 1, 0)}/${totalDays} sessions done</span>
     </div>
     <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
-      <button class="btn-ap-next" onclick="advanceProgram()">NEXT DAY →</button>
-      <button class="btn-ap-clear" onclick="clearActiveProgram()">✕ CLEAR</button>
+      <button class="btn-ap-next" onclick="advanceProgram()">Next day →</button>
+      <button class="btn-ap-clear" onclick="clearActiveProgram()">End plan</button>
     </div>
   `;
   const list = document.getElementById('exercise-list');
@@ -6454,7 +6708,7 @@ function advanceProgram(quiet) {
     if (dayIdx >= plan.weeks[weekIdx].days.length) { dayIdx = 0; weekIdx++; }
   } while (weekIdx < plan.weeks.length && plan.weeks[weekIdx].days[dayIdx].rest);
   if (weekIdx >= plan.weeks.length) {
-    flashMsg('🎉 Program complete!');
+    flashMsg('Program complete!');
     activeProgram = null;
     saveActiveProgram();
     renderActiveProgramBanner();
@@ -6799,9 +7053,9 @@ async function requestWakeLock() {
   if ('wakeLock' in navigator) {
     try {
       wakeLock = await navigator.wakeLock.request('screen');
-      document.getElementById('wakelock-dot').classList.add('active');
+      document.getElementById('wakelock-dot').classList.add('active'); document.getElementById('wakelock-text').textContent = 'On';
       wakeLock.addEventListener('release', () => {
-        document.getElementById('wakelock-dot').classList.remove('active');
+        document.getElementById('wakelock-dot').classList.remove('active'); document.getElementById('wakelock-text').textContent = 'Off';
       });
     } catch(e) {}
   }
